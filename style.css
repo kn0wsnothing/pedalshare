@@ -1,0 +1,56 @@
+:root{color-scheme:light;--bg:#f4f5ee;--paper:#fff;--ink:#172720;--muted:#4c5c52;--line:#cad2c8;--accent:#d3f45d;--button-ink:#18251a;--hero:#163b2e}
+[data-theme=dark]{color-scheme:dark;--bg:#141b18;--paper:#202a25;--ink:#f1f6ec;--muted:#bac7bd;--line:#46554a;--accent:#d3f45d;--hero:#132920}
+[data-theme=sporty]{color-scheme:dark;--bg:#10132a;--paper:#222747;--ink:#fff6ee;--muted:#d8d8f1;--line:#555c90;--accent:#ff8258;--button-ink:#22152b;--hero:#261948}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+header,main>section,footer{max-width:1240px;margin:auto;padding-inline:clamp(18px,4vw,56px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:78px;flex-wrap:wrap;padding-block:12px}
+nav,.actions{display:flex;flex-wrap:wrap;gap:14px}
+a{color:inherit}
+nav a,.brand,.button{text-decoration:none}
+nav a:hover{text-decoration:underline}
+.brand{font-size:1.55rem;font-weight:900;letter-spacing:-.06em}
+.brand span{color:var(--ink)}
+.theme,label{font-weight:650}
+button,select,input{font:inherit}
+select,input:not([type=checkbox]){border:1px solid var(--line);border-radius:7px;padding:7px;background:var(--paper);color:var(--ink);max-width:100%}
+input[type=color]{width:58px;height:39px}
+button,.button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:43px;padding:9px 15px;border-radius:8px;border:1px solid transparent;background:var(--accent);color:var(--button-ink);font-weight:750;cursor:pointer}
+button:hover,.button:hover{filter:brightness(.92)}
+button:disabled{opacity:.6;cursor:wait}
+.secondary{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.hero{min-height:460px;display:grid;align-items:center;color:white;background:linear-gradient(90deg,var(--hero) 4%,transparent 100%),linear-gradient(90deg,var(--hero) 8%,transparent 75%),url('https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=1600&q=85') center 52%/cover,var(--hero)}
+.hero p:not(.eyebrow){max-width:37ch;color:#fff}
+.hero .eyebrow{color:var(--accent)}
+.hero .button{margin-top:12px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.04;letter-spacing:-.055em}
+h1{font-size:clamp(3rem,8vw,6.5rem);margin-bottom:18px}
+h2{font-size:clamp(2rem,4vw,3.5rem)}
+h3{font-size:1.55rem}
+p{margin-block:10px;color:var(--muted)}
+.eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+main>section{padding-block:42px}
+.section-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min(82vw,270px),1fr);overflow-x:auto;gap:16px;padding:12px 0;scroll-snap-type:x proximity}
+article,.locked,.studio{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+article{scroll-snap-align:start}
+.card-image{display:block;width:100%;height:175px;object-fit:cover;background:var(--hero);color:white}
+.card-body,.plans article,.locked{padding:18px}
+.card-body p{min-height:3.1em}
+.plans,.studio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.price{font-weight:850;color:var(--ink);font-size:1.32rem}
+.studio,.locked{margin-top:16px}
+.studio canvas{width:100%;min-height:220px;height:100%;object-fit:contain;background:linear-gradient(#17222899,#172228aa),url('https://bikeclinique.com/cdn/shop/files/DSC_9063.webp?width=1000') center/cover,#263231}
+.studio-controls{display:grid;align-content:center;gap:12px;padding:18px}
+.studio-controls label{display:flex;align-items:center;gap:10px}
+footer{border-top:1px solid var(--line);padding-block:22px;color:var(--muted)}
+dialog{width:min(480px,calc(100% - 32px));border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);padding:24px}
+dialog::backdrop{background:#07140ec0}
+.dialog-close{display:flex;justify-content:flex-end;margin-bottom:10px}
+dialog h2{font-size:2rem}
+dialog form:not(.dialog-close){display:grid;gap:10px;margin-top:14px}
+dialog form:not(.dialog-close) label{display:grid;gap:5px}
+:focus-visible{outline:3px solid #5d91ff;outline-offset:3px}
+@media(max-width:620px){nav{order:3;width:100%;font-size:.89rem}.plans,.studio{grid-template-columns:1fr}.hero{min-height:400px}.cards{grid-auto-columns:82%}}
