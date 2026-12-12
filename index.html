@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PedalShare | Affordable bikes in Hong Kong</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="#home">PedalShare<span>.</span></a>
+  <nav aria-label="Main navigation">
+    <a href="#market">Marketplace</a><a href="#studio">Studio</a><a href="#mechanics">Mechanics</a><a href="#plans">Membership</a>
+  </nav>
+  <label class="theme">Theme <select id="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="sporty">Sporty</option></select></label>
+</header>
+<main id="home">
+  <section class="hero" aria-labelledby="hero-title">
+    <div>
+      <p class="eyebrow">Bike marketplace · Hong Kong</p>
+      <h1 id="hero-title">More riding.<br>Less spending.</h1>
+      <p>Bikes have become too expensive. PedalShare makes it easier to buy or rent a bike at a price that works for you.</p>
+      <a class="button" href="#market">Explore bikes <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+  <section id="market">
+    <p class="eyebrow">Marketplace</p>
+    <div class="section-heading"><h2>Find your next ride</h2><button class="secondary" data-action="bike-listing" data-level="pro">List a bike · PRO</button></div>
+    <p>PedalShare takes a 1% fee on profits.</p>
+    <div id="bike-cards" class="cards"></div>
+  </section>
+  <section id="plans">
+    <p class="eyebrow">Membership</p>
+    <div class="section-heading"><h2>Choose your plan</h2><label>Billing <select id="billing"><option value="monthly">Monthly</option><option value="yearly">Yearly · save 15%</option></select></label></div>
+    <p id="membership" aria-live="polite"></p>
+    <div class="plans">
+      <article><h3>Basic</h3><p class="price" id="basic-price"></p><p>Buy or rent bikes and book mechanics.</p><button data-plan="basic">Choose Basic</button></article>
+      <article><h3>PRO</h3><p class="price" id="pro-price"></p><p>Everything in Basic, plus bike and mechanic listings, custom bike purchases, and the customization studio.</p><button data-plan="pro">Choose PRO</button></article>
+    </div>
+  </section>
+  <section id="studio">
+    <p class="eyebrow">PRO studio</p>
+    <h2>Build your own bike</h2>
+    <div id="studio-lock" class="locked"><p>Join PRO to choose a frame, paint, and accessories.</p><a class="button" href="#plans">View membership</a></div>
+    <div id="studio-content" class="studio" hidden>
+      <canvas id="preview" width="520" height="300" aria-label="Preview of your custom bicycle" role="img"></canvas>
+      <div class="studio-controls">
+        <label>Base bike <select id="base"><option>Road</option><option>City</option><option>Trail</option></select></label>
+        <label>Paint <input type="color" id="paint" value="#ff7755"></label>
+        <label>Pattern <select id="pattern"><option>Solid</option><option>Striped</option></select></label>
+        <label><input type="checkbox" id="rack"> Rear rack</label>
+        <label><input type="checkbox" id="light"> Headlight</label>
+        <div class="actions"><button data-action="complete" data-level="pro">Save custom design</button><button class="secondary" data-action="complete" data-level="pro">Buy custom bike</button></div>
+      </div>
+    </div>
+  </section>
+  <section id="mechanics">
+    <p class="eyebrow">Mechanic directory</p>
+    <div class="section-heading"><h2>Get your bike fixed</h2><button class="secondary" data-action="mechanic-listing" data-level="pro">List as a mechanic · PRO</button></div>
+    <div id="mechanic-cards" class="cards"></div>
+  </section>
+</main>
+<footer>PedalShare · Business class project</footer>
+<dialog id="modal" aria-labelledby="dialog-title">
+  <form method="dialog" class="dialog-close"><button aria-label="Close dialog" class="secondary">×</button></form>
+  <h2 id="dialog-title"></h2>
+  <div id="dialog-body"></div>
+</dialog>
+</body>
+</html>
