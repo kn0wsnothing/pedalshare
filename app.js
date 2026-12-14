@@ -99,14 +99,15 @@ function setupCards(kind, entries, actions) {
     arrow.addEventListener('click', () => {
       const card = row.firstElementChild;
       const gap = parseFloat(getComputedStyle(row).columnGap);
-      row.scrollBy({
-        left: Number(arrow.dataset.scroll) * (card.getBoundingClientRect().width + gap),
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-      });
+      row.scrollLeft += Number(arrow.dataset.scroll) * (card.getBoundingClientRect().width + gap);
     });
   }
   row.addEventListener('scroll', updateArrows, { passive: true });
-  new ResizeObserver(updateArrows).observe(row);
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(updateArrows).observe(row);
+  } else {
+    window.addEventListener('resize', updateArrows);
+  }
   showMore.addEventListener('click', appendBatch);
   appendBatch();
 }
@@ -199,9 +200,9 @@ const strokes = [];
 const undone = [];
 let activeStroke = null;
 let drawingTool = 'brush';
+let studioFrame = 0;
 
-function drawBike(canvas, angle) {
-  const ctx = canvas.getContext('2d');
+function bikeGeometry() {
   const base = $('base').value;
   const front = 398;
   const rear = 122;
@@ -209,6 +210,13 @@ function drawBike(canvas, angle) {
   const seat = [211, base === 'Trail' ? 121 : 107];
   const head = [343, base === 'City' ? 131 : 106];
   const crank = [252, 209];
+  const frame = [[rear, axle], seat, [head[0], head[1] + (base === 'City' ? 29 : 0)], crank, [rear, axle]];
+  return { base, front, rear, axle, seat, head, crank, frame };
+}
+
+function drawSideView() {
+  const ctx = drawing.getContext('2d');
+  const { base, front, rear, axle, seat, head, crank, frame } = bikeGeometry();
 
   function line(points, color, width) {
     ctx.beginPath();
@@ -227,30 +235,8 @@ function drawBike(canvas, angle) {
     ctx.stroke();
   }
 
-  const frame = [[rear, axle], seat, [head[0], head[1] + (base === 'City' ? 29 : 0)], crank, [rear, axle]];
   const seatTube = [seat, crank];
-  const turn = Math.sin(angle);
-  // Project the side and its ink together, with a slight view from above.
-  const scale = Math.cos(angle);
-  const tilt = turn * 0.23;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const center = canvas.width / 2;
-  const projectedX = (x) => center + (x - center) * scale;
-  const projectedY = (x, y) => y + (x - center) * tilt;
-  if (canvas === preview) {
-    const tireWidth = base === 'Trail' ? 12 : 6;
-    for (const wheel of [rear, front]) {
-      for (const side of [-1, 1]) {
-        const offset = side * tireWidth / 2;
-        ctx.save();
-        ctx.transform(scale, tilt, 0, 1, projectedX(0) + turn * offset, projectedY(0, 0));
-        ring(wheel, axle, 65, '#aab8b2', tireWidth);
-        ctx.restore();
-      }
-    }
-  }
-  ctx.save();
-  ctx.transform(scale, tilt, 0, 1, projectedX(0), projectedY(0, 0));
+  ctx.clearRect(0, 0, drawing.width, drawing.height);
   ctx.lineCap = 'round';
   for (const wheel of [rear, front]) {
     ring(wheel, axle, 65, '#edf0e7', base === 'Trail' ? 12 : 6);
@@ -282,28 +268,105 @@ function drawBike(canvas, angle) {
   ring(...crank, 17, '#edf0e7', 4);
   if ($('rack').checked) line([[100, 125], [189, 125], [rear, axle]], '#edf0e7', 5);
   if ($('light').checked) line([[350, 104], [372, 104]], '#ffe26b', 9);
-  ctx.restore();
-
-  if (canvas === preview) {
-    // Show the handlebar, hubs and saddle across the width of the bike.
-    for (const [x, y, width] of [[rear, axle, 13], [front, axle, 13], [325, 75, 25], [198, 78, 11]]) {
-      const middle = projectedX(x);
-      const half = Math.abs(turn) * width;
-      const height = projectedY(x, y);
-      line([[middle - half, height], [middle + half, height]], '#aab8b2', 5);
-    }
-    if (Math.abs(scale) < 0.08) {
-      for (const wheel of [rear, front]) {
-        line([[projectedX(wheel), projectedY(wheel, axle - 65)],
-          [projectedX(wheel), projectedY(wheel, axle + 65)]], '#aab8b2', base === 'Trail' ? 12 : 6);
-      }
-    }
-  }
 }
 
 const rotation = $('rotation');
 function renderPreview() {
-  drawBike(preview, Number(rotation.value) * Math.PI / 180);
+  const ctx = preview.getContext('2d');
+  const { base, front, rear, axle, seat, head, crank, frame } = bikeGeometry();
+  const angle = Number(rotation.value) * Math.PI / 180;
+  const yaw = Math.sin(angle);
+  const facing = Math.cos(angle);
+  const paint = $('paint').value;
+  const pattern = $('pattern').value;
+  const segments = [];
+
+  // Rotate model coordinates around the vertical axis, then project from above.
+  function project([x, y, z = 0]) {
+    const horizontal = (x - 260) * facing + z * yaw;
+    const depth = z * facing - (x - 260) * yaw;
+    const scale = 620 / (620 - depth);
+    return { x: 260 + horizontal * scale, y: 155 + (y - 155 + depth * 0.32) * scale, depth, scale };
+  }
+
+  function tube(points, width, color) {
+    const projected = points.map(project);
+    for (let index = 1; index < projected.length; index += 1) {
+      const start = projected[index - 1];
+      const end = projected[index];
+      segments.push({ start, end, width, color, depth: (start.depth + end.depth) / 2 });
+    }
+  }
+
+  const tireWidth = base === 'Trail' ? 14 : 8;
+  for (const wheel of [rear, front]) {
+    for (const side of [-1, 0, 1]) {
+      const ring = Array.from({ length: 49 }, (_, step) => {
+        const radians = step * Math.PI / 24;
+        return [wheel + Math.cos(radians) * 64, axle + Math.sin(radians) * 64, side * tireWidth / 2];
+      });
+      tube(ring, side ? tireWidth / 2 : tireWidth, side ? '#7b8d88' : '#263735');
+    }
+    for (let step = 0; step < 12; step += 1) {
+      const radians = step * Math.PI / 6;
+      tube([[wheel, axle, step % 2 ? 11 : -11],
+        [wheel + Math.cos(radians) * 60, axle + Math.sin(radians) * 60]], 1.4, '#c6d6cf');
+    }
+    tube([[wheel, axle, -16], [wheel, axle, 16]], 7, '#e7eee8');
+    for (const side of [-1, 1]) {
+      tube(wheel === front ? [head, [wheel, axle, side * 17]]
+        : [seat, [wheel, axle, side * 17], crank], 7, paint);
+    }
+  }
+
+  const frameTubes = [[seat, frame[2]], [frame[2], crank], [seat, crank]];
+  for (const [index, [start, end]] of frameTubes.entries()) {
+    tube([start, end], 11, pattern === 'Two-tone' && index !== 1 ? '#ffd75c' : paint);
+    if (pattern === 'Striped' || pattern === 'Dotted') {
+      for (let step = 1; step < 10; step += 1) {
+        const t = step / 10;
+        const x = start[0] + (end[0] - start[0]) * t;
+        const y = start[1] + (end[1] - start[1]) * t;
+        const length = pattern === 'Striped' ? 0.04 : 0.01;
+        const offset = facing >= 0 ? 5 : -5;
+        tube([[x, y, offset], [x + (end[0] - start[0]) * length, y + (end[1] - start[1]) * length, offset]], 3, '#fff');
+      }
+    }
+  }
+
+  tube([seat, [200, 80]], 6, '#c6d6cf');
+  tube([[179, 78], [221, 78]], 11, '#293533');
+  tube([head, [327, 78], [347, 76]], 7, '#c6d6cf');
+  tube([[347, 76, -28], [339, 79], [347, 76, 28]], 7, '#d4e1db');
+  for (const side of [-1, 1]) {
+    if (base === 'Road') tube([[347, 76, side * 28], [358, 87, side * 29], [344, 97, side * 29]], 6, '#d4e1db');
+    tube([[252, 209, side * 10], [252 + side * 12, 209 + side * 13, side * 16],
+      [252 + side * 12, 209 + side * 13, side * 28]], 6, '#d4e1db');
+    if ($('rack').checked) tube([[101, 125, side * 16], [188, 125, side * 16], [rear, axle, side * 16]], 5, '#d4e1db');
+  }
+  if ($('light').checked) tube([[350, 104], [368, 104]], 9, '#ffe26b');
+
+  ctx.clearRect(0, 0, preview.width, preview.height);
+  ctx.lineCap = 'round';
+  segments.sort((a, b) => a.depth - b.depth);
+  for (const { start, end, width, color } of segments) {
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    ctx.lineTo(end.x, end.y);
+    ctx.lineWidth = width * (start.scale + end.scale) / 2;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  }
+
+  // Project the transparent ink layer with the same camera as the frame.
+  for (let x = 0; x < marks.width; x += 2) {
+    const left = project([x, 0]);
+    const right = project([x + 2, 0]);
+    ctx.save();
+    ctx.transform((right.x - left.x) / 2, (right.y - left.y) / 2, 0, left.scale, left.x, left.y);
+    ctx.drawImage(marks, x, 0, 2, marks.height, 0, 0, 2, marks.height);
+    ctx.restore();
+  }
 }
 
 let previewDrag = null;
@@ -323,6 +386,8 @@ preview.addEventListener('lostpointercapture', (event) => {
 });
 
 function renderStudio() {
+  cancelAnimationFrame(studioFrame);
+  studioFrame = 0;
   const ctx = marks.getContext('2d');
   ctx.clearRect(0, 0, marks.width, marks.height);
   ctx.lineCap = 'round';
@@ -338,7 +403,7 @@ function renderStudio() {
     ctx.stroke();
   }
   ctx.globalCompositeOperation = 'source-over';
-  drawBike(drawing, 0);
+  drawSideView();
   renderPreview();
   $('undo').disabled = !strokes.length || Boolean(activeStroke);
   $('redo').disabled = !undone.length || Boolean(activeStroke);
@@ -363,7 +428,7 @@ drawing.addEventListener('pointerdown', (event) => {
 drawing.addEventListener('pointermove', (event) => {
   if (activeStroke?.pointer !== event.pointerId) return;
   activeStroke.points.push(drawingPoint(event));
-  renderStudio();
+  if (!studioFrame) studioFrame = requestAnimationFrame(renderStudio);
 });
 
 function finishStroke(event) {
