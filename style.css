@@ -33,16 +33,15 @@ p{margin-block:10px;color:var(--muted)}
 .eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 main>section{padding-block:42px}
 .section-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
-.cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min(82vw,270px),1fr);overflow-x:auto;gap:16px;padding:12px 0;scroll-snap-type:x proximity}
+.cards{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 32px)/3);overflow-x:auto;overflow-anchor:none;gap:16px;padding:12px 0}
 article,.locked,.studio{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-article{scroll-snap-align:start}
 .card-image{display:block;width:100%;height:175px;object-fit:cover;background:var(--hero);color:white}
 .card-body,.plans article,.locked{padding:18px}
 .card-body p{min-height:3.1em}
 .plans,.studio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .price{font-weight:850;color:var(--ink);font-size:1.32rem}
 .studio,.locked{margin-top:16px}
-.studio canvas{width:100%;min-height:220px;height:100%;object-fit:contain;background:linear-gradient(#17222899,#172228aa),url('https://bikeclinique.com/cdn/shop/files/DSC_9063.webp?width=1000') center/cover,#263231}
+.studio canvas{display:block;width:100%;height:auto;border-radius:8px;background:linear-gradient(#17222899,#172228aa),url('https://bikeclinique.com/cdn/shop/files/DSC_9063.webp?width=1000') center/cover,#263231}
 .studio-controls{display:grid;align-content:center;gap:12px;padding:18px}
 .studio-controls label{display:flex;align-items:center;gap:10px}
 footer{border-top:1px solid var(--line);padding-block:22px;color:var(--muted)}
@@ -54,3 +53,21 @@ dialog form:not(.dialog-close){display:grid;gap:10px;margin-top:14px}
 dialog form:not(.dialog-close) label{display:grid;gap:5px}
 :focus-visible{outline:3px solid #5d91ff;outline-offset:3px}
 @media(max-width:620px){nav{order:3;width:100%;font-size:.89rem}.plans,.studio{grid-template-columns:1fr}.hero{min-height:400px}.cards{grid-auto-columns:82%}}
+
+.row-controls{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.row-controls button:disabled,.drawing-tools button:disabled{cursor:default}
+.more-cards{display:grid;place-items:center;border:1px dashed var(--line);border-radius:14px;min-height:120px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.studio{grid-template-columns:minmax(0,1fr)}
+.studio-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:18px 18px 0}
+.studio-views h3{margin-bottom:10px}
+#drawing{touch-action:none;cursor:crosshair}
+#drawing.erasing{cursor:cell}
+#preview{touch-action:pan-y;cursor:grab}
+#preview:active{cursor:grabbing}
+.drawing-tools,.rotation{display:flex;align-items:center;gap:8px;margin-top:10px}
+.drawing-tools label{display:flex;align-items:center;gap:5px}
+.drawing-tools [aria-pressed="true"]{background:var(--accent);color:var(--button-ink)}
+.rotation input{flex:1;min-width:0}
+@media(max-width:850px){.cards{grid-auto-columns:calc((100% - 16px)/2)}}
+@media(max-width:620px){.cards{grid-auto-columns:82%}.studio-views{grid-template-columns:1fr}}

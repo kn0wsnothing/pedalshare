@@ -28,7 +28,12 @@
     <p class="eyebrow">Marketplace</p>
     <div class="section-heading"><h2>Find your next ride</h2><button class="secondary" data-action="bike-listing" data-level="pro">List a bike · PRO</button></div>
     <p>PedalShare takes a 1% fee on profits.</p>
-    <div id="bike-cards" class="cards"></div>
+    <div class="row-controls" aria-label="Bike listing controls">
+      <button type="button" class="secondary" data-scroll="-1" aria-controls="bike-cards" aria-label="Scroll bike listings left">←</button>
+      <button type="button" class="secondary" data-scroll="1" aria-controls="bike-cards" aria-label="Scroll bike listings right">→</button>
+    </div>
+    <div id="bike-cards" class="cards" tabindex="0" role="region" aria-label="Bike listings"></div>
+    <p id="bike-status" class="sr-only" role="status"></p>
   </section>
   <section id="plans">
     <p class="eyebrow">Membership</p>
@@ -44,11 +49,28 @@
     <h2>Build your own bike</h2>
     <div id="studio-lock" class="locked"><p>Join PRO to choose a frame, paint, and accessories.</p><a class="button" href="#plans">View membership</a></div>
     <div id="studio-content" class="studio" hidden>
-      <canvas id="preview" width="520" height="300" aria-label="Preview of your custom bicycle" role="img"></canvas>
+      <div class="studio-views">
+        <div>
+          <h3>Draw your design</h3>
+          <canvas id="drawing" width="520" height="300" aria-label="Side view drawing surface for your custom bicycle"></canvas>
+          <div class="actions drawing-tools">
+            <button type="button" class="secondary" id="brush" aria-pressed="true">Brush</button>
+            <button type="button" class="secondary" id="eraser" aria-pressed="false">Eraser</button>
+            <label>Ink <input type="color" id="ink" value="#ffffff"></label>
+            <button type="button" class="secondary" id="undo">Undo</button>
+            <button type="button" class="secondary" id="redo">Redo</button>
+          </div>
+        </div>
+        <div>
+          <h3>Rotating preview</h3>
+          <canvas id="preview" width="520" height="300" aria-label="Rotatable preview of your custom bicycle" role="img"></canvas>
+          <label class="rotation">Rotate bike <input type="range" id="rotation" min="-180" max="180" value="25" step="1"></label>
+        </div>
+      </div>
       <div class="studio-controls">
         <label>Base bike <select id="base"><option>Road</option><option>City</option><option>Trail</option></select></label>
         <label>Paint <input type="color" id="paint" value="#ff7755"></label>
-        <label>Pattern <select id="pattern"><option>Solid</option><option>Striped</option></select></label>
+        <label>Pattern <select id="pattern"><option>Solid</option><option>Striped</option><option>Dotted</option><option>Two-tone</option></select></label>
         <label><input type="checkbox" id="rack"> Rear rack</label>
         <label><input type="checkbox" id="light"> Headlight</label>
         <div class="actions"><button data-action="complete" data-level="pro">Save custom design</button><button class="secondary" data-action="complete" data-level="pro">Buy custom bike</button></div>
@@ -58,7 +80,12 @@
   <section id="mechanics">
     <p class="eyebrow">Mechanic directory</p>
     <div class="section-heading"><h2>Get your bike fixed</h2><button class="secondary" data-action="mechanic-listing" data-level="pro">List as a mechanic · PRO</button></div>
-    <div id="mechanic-cards" class="cards"></div>
+    <div class="row-controls" aria-label="Mechanic listing controls">
+      <button type="button" class="secondary" data-scroll="-1" aria-controls="mechanic-cards" aria-label="Scroll mechanic listings left">←</button>
+      <button type="button" class="secondary" data-scroll="1" aria-controls="mechanic-cards" aria-label="Scroll mechanic listings right">→</button>
+    </div>
+    <div id="mechanic-cards" class="cards" tabindex="0" role="region" aria-label="Mechanic listings"></div>
+    <p id="mechanic-status" class="sr-only" role="status"></p>
   </section>
 </main>
 <footer>PedalShare · Business class project</footer>
