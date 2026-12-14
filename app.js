@@ -26,25 +26,24 @@ const stockPhoto = (id) =>
   'https://images.unsplash.com/' + id + '?auto=format&fit=crop&w=720&q=80';
 
 const bikes = [
-  ['Harbour City Bike', 'Upright frame for errands and waterfront rides.', 'HK$850 to buy · HK$60/day to rent', stockPhoto('photo-1485965120184-e220f721d03e')],
-  ['Peak Trail Bike', 'Wide tyres for rougher surfaces and weekend trails.', 'HK$1,450 to buy · HK$95/day to rent', stockPhoto('photo-1511994298241-608e28f14fde')],
-  ['Coast Road Bike', 'Drop handlebars and a light frame for longer rides.', 'HK$1,200 to buy · HK$80/day to rent', stockPhoto('photo-1532298229144-0ec0c57515c7')],
-];
+  ['Harbour City Bike', 'Upright frame for errands and waterfront rides.', 850, 60, 'Central and Western', 'photo-1485965120184-e220f721d03e'],
+  ['Peak Trail Bike', 'Wide tyres for rougher surfaces and weekend trails.', 1450, 95, 'Central and Western', 'photo-1511994298241-608e28f14fde'],
+  ['Coast Road Bike', 'Drop handlebars and a light frame for longer rides.', 1200, 80, 'Southern', 'photo-1532298229144-0ec0c57515c7'],
+  ['Sha Tin Hybrid', 'Flat handlebars for riverside paths and daily trips.', 980, 65, 'Sha Tin', 'photo-1485965120184-e220f721d03e'],
+  ['Tai Mo Shan Hardtail', 'Front suspension and grippy tyres for trail rides.', 1650, 105, 'Tsuen Wan', 'photo-1511994298241-608e28f14fde'],
+  ['Tseung Kwan O Commuter', 'An upright everyday bike with room for a rear bag.', 920, 65, 'Sai Kung', 'photo-1485965120184-e220f721d03e'],
+  ['Lantau Gravel Bike', 'Drop bars and wider tyres for mixed surfaces.', 1380, 90, 'Islands', 'photo-1532298229144-0ec0c57515c7'],
+  ['Tolo Harbour Touring Bike', 'A steady ride for longer trips with luggage.', 1100, 75, 'Tai Po', 'photo-1532298229144-0ec0c57515c7'],
+  ['Tai Po Trail Bike', 'A compact trail bike with low gearing for climbs.', 1280, 85, 'Tai Po', 'photo-1511994298241-608e28f14fde'],
+].map(([name, description, buyPrice, dailyRate, district, photo]) => (
+  { name, description, buyPrice, dailyRate, district, photo: stockPhoto(photo) }
+));
 
 const mechanics = [
   ['Harbour Cycle Repair', 'Puncture repairs and routine tune-ups in Kennedy Town.', 'From HK$120', 'https://immaterieelerfgoed.be/files/attachments/.5036/wl1200hp1200q85_fietsenmaker_C_Jorge_Royan_CC_BY_SA_3_0.jpg', 'Two mechanics repairing a bicycle'],
   ['Kowloon Bike Bench', 'Brake adjustments, gear indexing, and drivetrain service.', 'From HK$150', 'https://bikeclinique.com/cdn/shop/files/DSC_9063.webp?width=1000', 'Mechanic inspecting a bicycle in a workshop'],
   ['New Territories Cycle Works', 'Wheel checks and maintenance for bikes that see regular trail use.', 'From HK$180', 'https://www.newground.at/bikestoriesvbg/img/bike%26vbg/radwerk_l.haemmerle.jpg', 'Mechanics at work in a bike repair shop'],
 ];
-
-bikes.push(
-  ['Sha Tin Hybrid', 'Flat handlebars for riverside paths and daily trips.', 'HK$980 to buy · HK$65/day to rent', bikes[0][3]],
-  ['Tai Mo Shan Hardtail', 'Front suspension and grippy tyres for trail rides.', 'HK$1,650 to buy · HK$105/day to rent', bikes[1][3]],
-  ['Tseung Kwan O Commuter', 'An upright everyday bike with room for a rear bag.', 'HK$920 to buy · HK$65/day to rent', bikes[0][3]],
-  ['Lantau Gravel Bike', 'Drop bars and wider tyres for mixed surfaces.', 'HK$1,380 to buy · HK$90/day to rent', bikes[2][3]],
-  ['Tolo Harbour Touring Bike', 'A steady ride for longer trips with luggage.', 'HK$1,100 to buy · HK$75/day to rent', bikes[2][3]],
-  ['Tai Po Trail Bike', 'A compact trail bike with low gearing for climbs.', 'HK$1,280 to buy · HK$85/day to rent', bikes[1][3]],
-);
 
 mechanics.push(
   ['Tai Po Wheel Works', 'Wheel truing and spoke replacement near the cycle track.', 'From HK$140', ...mechanics[0].slice(3)],
@@ -55,29 +54,20 @@ mechanics.push(
   ['Tseung Kwan O Bike Bench', 'Bike assembly and general servicing.', 'From HK$150', ...mechanics[2].slice(3)],
 );
 
-function setupCards(kind, entries, actions) {
+function setupCards(kind, renderCard) {
   const row = $(kind + '-cards');
   const more = document.createElement('div');
   more.className = 'more-cards';
   more.innerHTML = `<button type="button" class="secondary">Show more ${kind}s</button>`;
   const showMore = more.firstElementChild;
+  let entries = [];
   let shown = 0;
 
   function appendBatch() {
     const scrollPosition = row.scrollLeft;
     const batch = entries.slice(shown, shown + 3);
     row.append(more);
-    more.insertAdjacentHTML('beforebegin', batch.map(([name, description, price, photo, alt]) => `
-      <article>
-        <img class="card-image" src="${photo}" alt="${alt ?? name}" loading="lazy">
-        <div class="card-body">
-          <h3>${name}</h3>
-          <p>${description}</p>
-          <p><strong>${price}</strong></p>
-          <div class="actions">${actions.map((action) =>
-            `<button data-action="complete" data-level="basic">${action}</button>`).join('')}</div>
-        </div>
-      </article>`).join(''));
+    more.insertAdjacentHTML('beforebegin', batch.map(renderCard).join(''));
     if (shown > 0) {
       // The new batch occupies the former position of the button.
       row.focus({ preventScroll: true });
@@ -98,6 +88,7 @@ function setupCards(kind, entries, actions) {
   for (const arrow of arrows) {
     arrow.addEventListener('click', () => {
       const card = row.firstElementChild;
+      if (!card) return;
       const gap = parseFloat(getComputedStyle(row).columnGap);
       row.scrollLeft += Number(arrow.dataset.scroll) * (card.getBoundingClientRect().width + gap);
     });
@@ -109,8 +100,88 @@ function setupCards(kind, entries, actions) {
     window.addEventListener('resize', updateArrows);
   }
   showMore.addEventListener('click', appendBatch);
-  appendBatch();
+  return (results) => {
+    entries = results;
+    shown = 0;
+    row.replaceChildren();
+    row.scrollLeft = 0;
+    appendBatch();
+  };
 }
+
+const money = (amount) => 'HK$' + amount.toLocaleString('en-HK');
+
+function renderCard({ name, description, photo, alt = name }, details, actions) {
+  return `
+    <article>
+      <img class="card-image" src="${photo}" alt="${alt}" loading="lazy">
+      <div class="card-body">
+        <h3>${name}</h3>
+        <p>${description}</p>
+        ${details}
+        <div class="actions">${actions.map((action) =>
+          `<button data-action="complete" data-level="basic">${action}</button>`).join('')}</div>
+      </div>
+    </article>`;
+}
+
+const marketMode = $('market-mode');
+const budget = $('market-budget');
+const district = $('market-district');
+const days = $('rental-days');
+
+function rentalDays() {
+  return Number(days.value) || 1;
+}
+
+function rentalTotal(rate) {
+  const duration = rentalDays();
+  return `${money(rate * duration)} for ${duration} ${duration === 1 ? 'day' : 'days'}`;
+}
+
+const showBikes = setupCards('bike', (bike) => renderCard(bike, `
+  <dl class="bike-prices">
+    <div><dt>Buy</dt><dd>${money(bike.buyPrice)}</dd></div>
+    <div><dt>Rent</dt><dd>${money(bike.dailyRate)} / day</dd></div>
+    <div><dt>Rental total</dt><dd data-daily-rate="${bike.dailyRate}">${rentalTotal(bike.dailyRate)}</dd></div>
+  </dl>
+  <p class="pickup">Pickup in ${bike.district}</p>`,
+  marketMode.value === 'rent' ? ['Rent bike', 'Buy bike'] : ['Buy bike', 'Rent bike']));
+
+function filterBikes() {
+  const renting = marketMode.value === 'rent';
+  const priceKey = renting ? 'dailyRate' : 'buyPrice';
+  const limit = Number(budget.value);
+  const results = bikes.filter((bike) =>
+    (!limit || bike[priceKey] <= limit) && (!district.value || bike.district === district.value));
+  showBikes(results);
+  $('bike-empty').hidden = results.length > 0;
+}
+
+function updateBudget() {
+  const renting = marketMode.value === 'rent';
+  const limits = renting ? [65, 85, 100] : [900, 1100, 1400];
+  budget.replaceChildren(new Option('Any budget', ''),
+    ...limits.map((limit) => new Option(`Up to ${money(limit)}${renting ? ' / day' : ''}`, limit)));
+  filterBikes();
+}
+
+for (const name of [...new Set(bikes.map((bike) => bike.district))].sort()) {
+  district.add(new Option(name, name));
+}
+marketMode.addEventListener('change', updateBudget);
+budget.addEventListener('change', filterBikes);
+district.addEventListener('change', filterBikes);
+days.addEventListener('change', () => {
+  for (const total of $('bike-cards').querySelectorAll('[data-daily-rate]')) {
+    total.textContent = rentalTotal(Number(total.dataset.dailyRate));
+  }
+});
+updateBudget();
+
+const showMechanics = setupCards('mechanic', ([name, description, price, photo, alt]) =>
+  renderCard({ name, description, photo, alt }, `<p><strong>${price}</strong></p>`, ['Book mechanic']));
+showMechanics(mechanics);
 
 function applyTheme() {
   document.documentElement.dataset.theme = $('theme').value;
@@ -125,9 +196,8 @@ function formatPrice(plan, interval) {
 function renderMembership() {
   $('membership').textContent = planNames[membership]
     ? 'Current membership: ' + planNames[membership]
-    : 'Subscribe to buy, rent, book mechanics, or use the studio.';
-  $('studio-lock').hidden = membership === 'pro';
-  $('studio-content').hidden = membership !== 'pro';
+    : 'Subscribe to buy or rent bikes and book mechanics.';
+  $('studio-pro-note').hidden = membership === 'pro';
   for (const plan of Object.keys(prices)) {
     $(plan + '-price').textContent = formatPrice(plan, $('billing').value);
     const button = document.querySelector('[data-plan="' + plan + '"]');
@@ -465,8 +535,6 @@ $('redo').addEventListener('click', () => {
   renderStudio();
 });
 
-setupCards('bike', bikes, ['Buy bike', 'Rent bike']);
-setupCards('mechanic', mechanics, ['Book mechanic']);
 const theme = readPreference('theme');
 if (['light', 'dark', 'sporty'].includes(theme)) $('theme').value = theme;
 applyTheme();

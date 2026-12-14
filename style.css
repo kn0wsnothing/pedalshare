@@ -71,3 +71,11 @@ dialog form:not(.dialog-close) label{display:grid;gap:5px}
 .rotation input{flex:1;min-width:0}
 @media(max-width:850px){.cards{grid-auto-columns:calc((100% - 16px)/2)}}
 @media(max-width:620px){.cards{grid-auto-columns:82%}.studio-views{grid-template-columns:1fr}}
+
+.market-filters{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:18px}
+.market-filters label{display:grid;gap:4px}
+.bike-prices{display:grid;gap:5px;margin-block:14px;color:var(--ink)}
+.bike-prices div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px}
+.bike-prices dd{margin:0;font-weight:750}
+.card-body .pickup{min-height:0}
+.hero .button + .button{margin-left:8px}
